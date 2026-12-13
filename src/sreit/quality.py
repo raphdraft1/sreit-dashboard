@@ -38,15 +38,20 @@ def check_missing_days(prices: pd.DataFrame, lookback_days: int = 30) -> list[di
 
 
 def check_price_outliers(prices: pd.DataFrame, actions: pd.DataFrame | None = None,
-                         threshold: float = config.OUTLIER_DAILY_MOVE) -> list[dict]:
+                         threshold: float = config.OUTLIER_DAILY_MOVE, lookback_days: int | None = 30) -> list[dict]:
+    """Flag one-day moves above the threshold. By default only recent days are reported, so known
+    historical events (the March 2020 crash, First REIT's 2021 rights issue) don't repeat every run."""
     issues = []
+    cutoff = ""
+    if lookback_days is not None and not prices.empty:
+        cutoff = (pd.Timestamp(prices["date"].max()) - pd.Timedelta(days=lookback_days)).strftime("%Y-%m-%d")
     action_days = set()
     if actions is not None and not actions.empty:
         action_days = {(r.ticker, r.effective_date) for r in actions.itertuples(index=False)}
     for ticker, g in prices.sort_values("date").groupby("ticker"):
         ret = g["close"].pct_change()
         for day, r in zip(g["date"], ret, strict=True):
-            if pd.notna(r) and abs(r) > threshold and (ticker, day) not in action_days:
+            if day >= cutoff and pd.notna(r) and abs(r) > threshold and (ticker, day) not in action_days:
                 issues.append(_issue("price_outlier", "warning", f"close moved {r:+.0%} in one day", ticker, day))
     return issues
 

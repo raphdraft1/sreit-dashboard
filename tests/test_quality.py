@@ -13,6 +13,13 @@ def test_outlier_flags_big_move_but_not_unit_action_day():
     assert [i["date"] for i in issues] == ["2025-05-02"]
 
 
+def test_outlier_lookback_skips_old_events():
+    prices = pd.DataFrame({"ticker": "X", "date": ["2020-03-18", "2020-03-19", "2026-12-10", "2026-12-11"],
+                           "close": [1.0, 0.7, 1.0, 1.01]})
+    assert q.check_price_outliers(prices) == []
+    assert len(q.check_price_outliers(prices, lookback_days=None)) == 1
+
+
 def test_stale_nav_and_missing_nav():
     nav = pd.DataFrame({"ticker": ["A", "B"], "period_end": ["2026-06-30", "2025-12-31"], "nav_per_unit": [1, 1]})
     issues = q.check_stale_nav(nav, date(2026, 12, 13), ["A", "B", "C"])

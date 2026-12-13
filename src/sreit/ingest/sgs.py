@@ -75,16 +75,26 @@ def parse_mas_table(html: str) -> pd.DataFrame:
 
 
 def fetch_mas_10y(start: str) -> pd.DataFrame:
-    """Daily 10-year SGS benchmark yield from MAS. Returns columns date, yield_pct."""
+    """Daily 10-year SGS benchmark yield from MAS, one calendar year per request.
+
+    MAS returns at most one year of daily rows per query, so longer ranges are
+    split into yearly chunks.
+    """
+    first_day = pd.Timestamp(start).date()
+    today = datetime.now(UTC).date()
+    frames = []
     with requests.Session() as s:
         s.headers.update(HEADERS)
-        first = s.get(MAS_URL, timeout=TIMEOUT)
-        first.raise_for_status()
-        today = datetime.now(UTC).date()
-        form = mas_form(pd.Timestamp(start).date(), today, _hidden_fields(first.text))
-        resp = s.post(MAS_URL, data=form, timeout=TIMEOUT * 2)
-        resp.raise_for_status()
-    return parse_mas_table(resp.text)
+        for year in range(first_day.year, today.year + 1):
+            page = s.get(MAS_URL, timeout=TIMEOUT)
+            page.raise_for_status()
+            lo = max(first_day, date(year, 1, 1))
+            hi = min(today, date(year, 12, 31))
+            resp = s.post(MAS_URL, data=mas_form(lo, hi, _hidden_fields(page.text)), timeout=TIMEOUT * 2)
+            resp.raise_for_status()
+            frames.append(parse_mas_table(resp.text))
+    df = pd.concat(frames).drop_duplicates("date", keep="last").sort_values("date")
+    return df[df["date"] >= first_day.strftime("%Y-%m-%d")].reset_index(drop=True)
 
 
 def fetch_sgs(start: str) -> tuple[pd.DataFrame, str]:
