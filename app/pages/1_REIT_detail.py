@@ -32,7 +32,7 @@ def line(y, name, colour, fmt):
 def show(fig, title, yaxis):
     fig.update_layout(title=title, height=330, hovermode="x unified", yaxis_title=yaxis,
                       margin={"l": 10, "r": 10, "t": 40, "b": 10}, legend={"orientation": "h", "y": 1.12})
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 left, right = st.columns(2)
@@ -50,7 +50,7 @@ with right:
     show(go.Figure([line("spread_bps", "Spread", "#257de0", ".0f")]), "Yield spread over the 10-year SGS", "bps")
 
 st.subheader("NAV reports used")
-st.dataframe(nav_reports(ticker), hide_index=True, use_container_width=True,
+st.dataframe(nav_reports(ticker), hide_index=True, width="stretch",
              column_config={"period_end": "Period end", "nav_reported": "NAV as reported (S$)",
                             "nav_per_unit": "NAV on today's unit basis (S$)", "announced_date": "Published",
                             "source_url": st.column_config.LinkColumn("Source"), "notes": "Notes"})

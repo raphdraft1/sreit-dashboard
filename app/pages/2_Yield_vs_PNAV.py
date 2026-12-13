@@ -24,7 +24,7 @@ fig = px.scatter(snap, x="p_nav", y="ttm_yield_pct", hover_name="name",
 fig.update_traces(marker={"size": 12, "line": {"width": 2, "color": "white"}}, textposition="top center")
 fig.add_vline(x=1, line_dash="dot", line_color="#888")
 fig.update_layout(height=560, margin={"l": 10, "r": 10, "t": 10, "b": 10})
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 st.subheader("Is the premium persistent?")
 st.write("Each REIT's average P/NAV and average yield over the whole history since 2021. "
@@ -39,8 +39,8 @@ fig2 = px.scatter(avg, x="avg_p_nav", y="avg_yield", hover_name="name",
 fig2.update_traces(marker={"size": 12, "line": {"width": 2, "color": "white"}}, textposition="top center")
 fig2.add_vline(x=1, line_dash="dot", line_color="#888")
 fig2.update_layout(height=520, margin={"l": 10, "r": 10, "t": 10, "b": 10})
-st.plotly_chart(fig2, use_container_width=True)
-st.dataframe(avg.sort_values("avg_p_nav", ascending=False), hide_index=True, use_container_width=True,
+st.plotly_chart(fig2, width="stretch")
+st.dataframe(avg.sort_values("avg_p_nav", ascending=False), hide_index=True, width="stretch",
              column_config={"avg_p_nav": st.column_config.NumberColumn("Avg P/NAV", format="%.2fx"),
                             "avg_yield": st.column_config.NumberColumn("Avg yield", format="%.2f%%"),
                             "share_above_nav": st.column_config.NumberColumn("Days above NAV", format="%.0f%%")})

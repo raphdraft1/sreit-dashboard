@@ -25,7 +25,7 @@ sector = (latest.groupby("sector")
                spread_bps=("spread_bps", "median"), p_nav=("p_nav", "median"))
           .reindex(list(SECTOR_COLOURS)).dropna(how="all").reset_index())
 st.dataframe(
-    sector, hide_index=True, use_container_width=True,
+    sector, hide_index=True, width="stretch",
     column_config={"sector": "Sector", "yield_pct": st.column_config.NumberColumn("Median TTM yield", format="%.2f%%"),
                    "spread_bps": st.column_config.NumberColumn("Median spread over SGS", format="%.0f bps"),
                    "p_nav": st.column_config.NumberColumn("Median P/NAV", format="%.2fx")})
@@ -39,7 +39,7 @@ fig = px.bar(bars, x="spread_bps", y="ticker", color="sector", orientation="h",
                      "ttm_yield_pct": "TTM yield %", "p_nav": "P/NAV"})
 fig.update_layout(height=560, bargap=0.25, legend_title_text="", margin={"l": 10, "r": 10, "t": 10, "b": 10})
 fig.update_traces(marker_line_width=0)
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 st.subheader("Sector spread over time")
 hist = metrics()
@@ -50,12 +50,12 @@ fig2 = px.line(weekly, x="date", y="spread_bps", color="sector", color_discrete_
                labels={"spread_bps": "Median spread (bps)", "date": "", "sector": ""})
 fig2.update_traces(line_width=2)
 fig2.update_layout(height=420, hovermode="x unified", margin={"l": 10, "r": 10, "t": 10, "b": 10})
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width="stretch")
 
 st.subheader("All REITs")
 table = latest[["ticker", "name", "sector", "close", "ttm_yield_pct", "spread_bps", "p_nav", "nav_period_end"]]
 st.dataframe(
-    table.sort_values(["sector", "ticker"]), hide_index=True, use_container_width=True,
+    table.sort_values(["sector", "ticker"]), hide_index=True, width="stretch",
     column_config={"ticker": "Code", "name": "REIT", "sector": "Sector",
                    "close": st.column_config.NumberColumn("Close (S$)", format="%.3f"),
                    "ttm_yield_pct": st.column_config.NumberColumn("TTM yield", format="%.2f%%"),

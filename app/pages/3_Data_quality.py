@@ -23,7 +23,7 @@ st.caption(f"Run {run['run_id']} finished {run['finished_at']} UTC. "
 
 st.subheader("Sources in the last run")
 st.dataframe(query("SELECT source, ok, rows, message FROM source_status WHERE run_id = ? ORDER BY ok, source",
-                   (run["run_id"],)), hide_index=True, use_container_width=True)
+                   (run["run_id"],)), hide_index=True, width="stretch")
 
 st.subheader("Data quality issues in the last run")
 issues = query("SELECT severity, check_name, ticker, date, message FROM dq_issues WHERE run_id = ? "
@@ -31,8 +31,8 @@ issues = query("SELECT severity, check_name, ticker, date, message FROM dq_issue
 if issues.empty:
     st.success("No issues found.")
 else:
-    st.dataframe(issues, hide_index=True, use_container_width=True)
+    st.dataframe(issues, hide_index=True, width="stretch")
 
 st.subheader("Recent runs")
 st.dataframe(query("SELECT run_id, started_at, finished_at, status FROM pipeline_runs "
-                   "ORDER BY started_at DESC LIMIT 30"), hide_index=True, use_container_width=True)
+                   "ORDER BY started_at DESC LIMIT 30"), hide_index=True, width="stretch")
