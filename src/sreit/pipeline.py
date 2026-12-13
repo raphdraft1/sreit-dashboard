@@ -104,7 +104,13 @@ def run(db_path=config.DB_PATH, include_reserves: bool = False, skip_network: bo
     db.upsert(conn, "source_status", pd.DataFrame(statuses))
 
     failed = [s["source"] for s in statuses if not s["ok"]]
-    status = "ok" if not failed else ("failed" if len(failed) == len(statuses) else "partial")
+    price_sources = [s for s in statuses if s["source"].startswith("yahoo:")]
+    if not failed:
+        status = "ok"
+    elif price_sources and not any(s["ok"] for s in price_sources):
+        status = "failed"   # no fresh prices at all: the stored data is kept, but someone should look
+    else:
+        status = "partial"
     summary = {
         "sources_ok": len(statuses) - len(failed), "sources_failed": failed,
         "dq_errors": int((issues["severity"] == "error").sum()) if not issues.empty else 0,
@@ -128,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     result = run(args.db, args.include_reserves, args.skip_network)
     print(json.dumps(result, indent=2))
-    # Exit non-zero only when nothing at all worked, so partial data still gets committed.
+    # Exit non-zero only when no prices could be fetched; the workflow still publishes the last good data.
     return 1 if result["status"] == "failed" else 0
 
 
