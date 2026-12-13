@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, "src")
-from sreit.ingest import sgs  # noqa: E402
+from sreit.ingest import sgs
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)

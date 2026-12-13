@@ -11,7 +11,7 @@ import logging
 import sys
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -34,8 +34,8 @@ def _start_for(conn, table: str, date_col: str, where: str = "", params: tuple =
 
 
 def run(db_path=config.DB_PATH, include_reserves: bool = False, skip_network: bool = False) -> dict:
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:6]
-    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:6]
+    started = datetime.now(UTC).isoformat(timespec="seconds")
     today = datetime.now(SGT).date()
     conn = db.connect(db_path)
     db.init_db(conn)
@@ -119,7 +119,7 @@ def run(db_path=config.DB_PATH, include_reserves: bool = False, skip_network: bo
     }
     db.upsert(conn, "pipeline_runs", pd.DataFrame([{
         "run_id": run_id, "started_at": started, "status": status, "summary": json.dumps(summary),
-        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}]))
+        "finished_at": datetime.now(UTC).isoformat(timespec="seconds")}]))
     conn.execute("VACUUM")
     conn.close()
     return {"run_id": run_id, "status": status, **summary}

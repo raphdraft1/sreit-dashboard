@@ -45,7 +45,7 @@ def check_price_outliers(prices: pd.DataFrame, actions: pd.DataFrame | None = No
         action_days = {(r.ticker, r.effective_date) for r in actions.itertuples(index=False)}
     for ticker, g in prices.sort_values("date").groupby("ticker"):
         ret = g["close"].pct_change()
-        for day, r in zip(g["date"], ret):
+        for day, r in zip(g["date"], ret, strict=True):
             if pd.notna(r) and abs(r) > threshold and (ticker, day) not in action_days:
                 issues.append(_issue("price_outlier", "warning", f"close moved {r:+.0%} in one day", ticker, day))
     return issues
@@ -86,7 +86,7 @@ def check_nav_jumps(nav: pd.DataFrame, threshold: float = config.NAV_JUMP) -> li
     issues = []
     for ticker, g in nav.sort_values("period_end").groupby("ticker"):
         chg = g["nav_per_unit"].pct_change()
-        for day, c in zip(g["period_end"], chg):
+        for day, c in zip(g["period_end"], chg, strict=True):
             if pd.notna(c) and abs(c) > threshold:
                 issues.append(_issue("nav_jump", "warning", f"NAV per unit changed {c:+.0%} from the previous report",
                                      ticker, day))
@@ -116,7 +116,8 @@ def check_metric_ranges(metrics: pd.DataFrame) -> list[dict]:
     issues = []
     for r in latest.itertuples(index=False):
         if pd.notna(r.ttm_yield_pct) and not (0 < r.ttm_yield_pct < 25):
-            issues.append(_issue("metric_range", "warning", f"TTM yield {r.ttm_yield_pct:.1f}% looks wrong", r.ticker, r.date))
+            issues.append(_issue("metric_range", "warning", f"TTM yield {r.ttm_yield_pct:.1f}% looks wrong",
+                                 r.ticker, r.date))
         if pd.notna(r.p_nav) and not (0.1 < r.p_nav < 3):
             issues.append(_issue("metric_range", "warning", f"P/NAV {r.p_nav:.2f} looks wrong", r.ticker, r.date))
     return issues

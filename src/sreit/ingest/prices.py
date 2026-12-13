@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -30,7 +30,7 @@ def fetch_history(symbol: str, start: str, retries: int = 3, pause: float = 2.0)
 
 def split_history(ticker: str, hist: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Turn a yfinance history frame into prices_daily and distributions rows."""
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now = datetime.now(UTC).isoformat(timespec="seconds")
     idx = pd.to_datetime(hist.index)
     if getattr(idx, "tz", None) is not None:
         idx = idx.tz_localize(None)

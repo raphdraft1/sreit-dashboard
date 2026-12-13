@@ -1,24 +1,22 @@
-"""10-year Singapore Government Securities yield.
+"""10-year Singapore Government Securities yield from MAS.
 
-Primary source: MAS daily SGS benchmark yields.
-Fallback: the OECD monthly long-term rate for Singapore, published on FRED (no key needed).
-Each stored row records its source so the app can say which one it is showing.
+MAS publishes daily benchmark yields on an ASP.NET page with no API key. The
+pipeline replays the page's own form post and parses the results table. If MAS
+is down, nothing is overwritten: metrics keep using the last stored yield and
+the stale-yield check raises a warning after 10 days.
 """
 from __future__ import annotations
 
-import io
 import logging
-from datetime import date, datetime, timezone
+import re
+from datetime import UTC, date, datetime
 
-import numpy as np
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
 log = logging.getLogger(__name__)
 
-FRED_SERIES = "IRLTLT01SGM156N"
-FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 TIMEOUT = 60
 HEADERS = {"User-Agent": "sreit-dashboard/1.0 (portfolio project; daily batch)"}
 
@@ -47,32 +45,33 @@ def mas_form(start: date, end: date, hidden: dict[str, str]) -> dict[str, str]:
 
 
 def parse_mas_table(html: str) -> pd.DataFrame:
-    """Find the results table and return date, yield_pct.
+    """Return date, yield_pct from the MAS results table.
 
-    MAS prints Year / Month / Day in separate columns and only fills the year
-    (and month) on the first row of each block, so those are forward-filled.
+    MAS prints the date across three cells (year, month, day) and fills the
+    year and month only on the first row of each block, so they carry forward.
     """
-    tables = pd.read_html(io.StringIO(html))
-    for t in tables:
-        t = t.copy()
-        t.columns = [" ".join(str(x) for x in c) if isinstance(c, tuple) else str(c) for c in t.columns]
-        lower = {c: c.lower() for c in t.columns}
-        ycol = next((c for c in t.columns if "10" in lower[c] and "yield" in lower[c]), None)
-        if ycol is None:
-            ycol = next((c for c in t.columns if "10-year" in lower[c] or "10 year" in lower[c]), None)
-        if ycol is None:
+    soup = BeautifulSoup(html, "lxml")
+    table = next((t for t in soup.find_all("table")
+                  if "10-Year Bond Yield" in t.get_text(" ", strip=True)), None)
+    if table is None:
+        raise ValueError("no 10-year yield table in the MAS response")
+    rows, year, month = [], None, None
+    for tr in table.find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) < 4 or not re.fullmatch(r"\d{1,2}", cells[2]):
             continue
-        cols = {k: next((c for c in t.columns if lower[c].strip().startswith(k)), None) for k in ("year", "month", "day")}
-        if all(cols.values()):
-            parts = t[[cols["year"], cols["month"], cols["day"]]].replace("", np.nan).ffill()
-            dates = pd.to_datetime(parts.astype(str).agg(" ".join, axis=1), errors="coerce", format="mixed")
-        else:
-            dates = pd.to_datetime(t.iloc[:, 0], errors="coerce", dayfirst=True, format="mixed")
-        out = pd.DataFrame({"date": dates, "yield_pct": pd.to_numeric(t[ycol], errors="coerce")}).dropna()
-        if len(out) >= 1:
-            out["date"] = out["date"].dt.strftime("%Y-%m-%d")
-            return out.drop_duplicates("date", keep="last").reset_index(drop=True)
-    raise ValueError("no table with a 10-year yield column in the MAS response")
+        year = cells[0] or year
+        month = cells[1] or month
+        try:
+            value = float(cells[3])
+        except ValueError:
+            continue   # blank or "-" on days with no quote
+        rows.append({"date": pd.to_datetime(f"{year} {month} {cells[2]}", format="%Y %b %d"), "yield_pct": value})
+    if not rows:
+        raise ValueError("MAS table had no yield rows")
+    df = pd.DataFrame(rows).drop_duplicates("date", keep="last").sort_values("date")
+    df["date"] = df["date"].dt.strftime("%Y-%m-%d")
+    return df.reset_index(drop=True)
 
 
 def fetch_mas_10y(start: str) -> pd.DataFrame:
@@ -81,30 +80,18 @@ def fetch_mas_10y(start: str) -> pd.DataFrame:
         s.headers.update(HEADERS)
         first = s.get(MAS_URL, timeout=TIMEOUT)
         first.raise_for_status()
-        form = mas_form(pd.Timestamp(start).date(), date.today(), _hidden_fields(first.text))
+        today = datetime.now(UTC).date()
+        form = mas_form(pd.Timestamp(start).date(), today, _hidden_fields(first.text))
         resp = s.post(MAS_URL, data=form, timeout=TIMEOUT * 2)
         resp.raise_for_status()
     return parse_mas_table(resp.text)
 
 
-def fetch_fred_10y(start: str) -> pd.DataFrame:
-    """Monthly OECD long-term rate for Singapore. Dated to the first of each month."""
-    resp = requests.get(FRED_URL, params={"id": FRED_SERIES, "cosd": start}, headers=HEADERS, timeout=TIMEOUT)
-    resp.raise_for_status()
-    raw = pd.read_csv(io.StringIO(resp.text))
-    date_col = raw.columns[0]
-    df = pd.DataFrame({"date": pd.to_datetime(raw[date_col]).dt.strftime("%Y-%m-%d"),
-                       "yield_pct": pd.to_numeric(raw[FRED_SERIES], errors="coerce")}).dropna()
-    if df.empty:
-        raise ValueError("FRED returned no observations")
-    return df
-
-
 def fetch_sgs(start: str) -> tuple[pd.DataFrame, str]:
-    """Try MAS first, then FRED. Returns (rows, source label). Raises only if both fail."""
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    """Returns (rows, source label). The loop makes it easy to add a second source later."""
+    now = datetime.now(UTC).isoformat(timespec="seconds")
     errors = []
-    for label, fn in (("mas_daily", fetch_mas_10y), ("fred_oecd_monthly", fetch_fred_10y)):
+    for label, fn in (("mas_daily", fetch_mas_10y),):
         try:
             df = fn(start)
             return df.assign(source=label, ingested_at=now), label

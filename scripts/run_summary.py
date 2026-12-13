@@ -3,6 +3,7 @@ import json
 import sqlite3
 import sys
 
+ISSUE_KEYS = ["severity", "check", "ticker", "date", "message"]
 db_path = sys.argv[1]
 as_json = "--json" in sys.argv
 conn = sqlite3.connect(db_path)
@@ -20,7 +21,7 @@ if as_json:
     print(json.dumps({"run_id": run_id, "started_at": run[1], "finished_at": run[2], "status": run[3],
                       "summary": json.loads(run[4] or "{}"),
                       "failed_sources": [s[0] for s in sources if not s[1]],
-                      "issues": [dict(zip(["severity", "check", "ticker", "date", "message"], i)) for i in issues]},
+                      "issues": [dict(zip(ISSUE_KEYS, i, strict=True)) for i in issues]},
                      indent=2))
     sys.exit(0)
 print(f"## Pipeline run {run_id}: **{run[3]}**\n")
