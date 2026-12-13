@@ -117,13 +117,20 @@ def init_db(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def _py(value):
+    """sqlite3 stores numpy integers as raw bytes, so convert numpy scalars and missing values first."""
+    if pd.isna(value):
+        return None
+    return value.item() if hasattr(value, "item") else value
+
+
 def upsert(conn: sqlite3.Connection, table: str, df: pd.DataFrame) -> int:
     """Insert or replace rows; never deletes rows that are not in df."""
     if df.empty:
         return 0
     cols = list(df.columns)
     sql = f"INSERT OR REPLACE INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})"
-    rows = [tuple(None if pd.isna(v) else v for v in r) for r in df.itertuples(index=False, name=None)]
+    rows = [tuple(_py(v) for v in r) for r in df.itertuples(index=False, name=None)]
     conn.executemany(sql, rows)
     conn.commit()
     return len(rows)
