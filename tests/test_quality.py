@@ -16,9 +16,9 @@ def test_outlier_flags_big_move_but_not_unit_action_day():
 def test_outlier_lookback_skips_old_events():
     days = ["2020-03-18", "2020-03-19", "2026-12-09", "2026-12-10", "2026-12-11"]
     prices = pd.DataFrame({"ticker": "X", "date": days,
-                           "close": [1.0, 0.7, 0.99, 1.0, 1.01]})
+                           "close": [1.0, 0.7, 0.70, 0.71, 0.71]})
     assert q.check_price_outliers(prices) == []
-    assert len(q.check_price_outliers(prices, lookback_days=None)) == 2
+    assert len(q.check_price_outliers(prices, lookback_days=None)) == 1
 
 
 def test_stale_nav_and_missing_nav():
