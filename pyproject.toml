@@ -1,0 +1,13 @@
+[project]
+name = "sreit"
+version = "0.1.0"
+description = "S-REIT analytics pipeline and dashboard"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
