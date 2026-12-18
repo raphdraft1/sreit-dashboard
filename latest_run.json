@@ -1,0 +1,15 @@
+{
+  "run_id": "20261218T162627Z-061bd8",
+  "started_at": "2026-12-18T16:26:27+00:00",
+  "finished_at": "2026-12-18T16:26:43+00:00",
+  "status": "ok",
+  "summary": {
+    "sources_ok": 21,
+    "sources_failed": [],
+    "dq_errors": 0,
+    "dq_warnings": 0,
+    "latest_date": "2026-12-17"
+  },
+  "failed_sources": [],
+  "issues": []
+}
