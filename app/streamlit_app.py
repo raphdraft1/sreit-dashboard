@@ -39,6 +39,7 @@ fig = px.bar(bars, x="spread_bps", y="ticker", color="sector", orientation="h",
                      "ttm_yield_pct": "TTM yield %", "p_nav": "P/NAV"})
 fig.update_layout(height=560, bargap=0.25, legend_title_text="", margin={"l": 10, "r": 10, "t": 10, "b": 10})
 fig.update_traces(marker_line_width=0)
+fig.update_layout(xaxis_automargin=True, yaxis_automargin=True)
 st.plotly_chart(fig, width="stretch")
 
 st.subheader("Sector spread over time")
@@ -50,6 +51,7 @@ fig2 = px.line(weekly, x="date", y="spread_bps", color="sector", color_discrete_
                labels={"spread_bps": "Median spread (bps)", "date": "", "sector": ""})
 fig2.update_traces(line_width=2)
 fig2.update_layout(height=420, hovermode="x unified", margin={"l": 10, "r": 10, "t": 10, "b": 10})
+fig2.update_layout(xaxis_automargin=True, yaxis_automargin=True)
 st.plotly_chart(fig2, width="stretch")
 
 st.subheader("All REITs")

@@ -5,7 +5,7 @@ A public, self-refreshing dashboard of 18 Singapore-listed REITs. It answers two
 1. **Which S-REITs pay the most yield for the risk?** It compares each REIT's trailing 12-month yield with the 10-year Singapore Government Securities (SGS) yield.
 2. **Are some REITs consistently priced above NAV because investors see them as safe?** It tracks price-to-NAV daily since 2021.
 
-**Live app:** *(link added after deployment)*
+**Live app:** [https://sreit-dashboard-hxb3pbxxpedszukuuxz7od.streamlit.app/](https://sreit-dashboard-hxb3pbxxpedszukuuxz7od.streamlit.app/) (on the free tier it sleeps when nobody visits for a while, so the first load can take about a minute)
 **Analysis:** [ANALYSIS.md](ANALYSIS.md), about yield spreads and the P/NAV "safety premium"
 **Design decisions:** [DECISIONS.md](DECISIONS.md)
 
@@ -13,7 +13,25 @@ A public, self-refreshing dashboard of 18 Singapore-listed REITs. It answers two
 
 ## Screenshots
 
-*(Added after deployment.)*
+Charts exported from the app's own figures with data to 18 December 2026.
+
+**Sector comparison:** each REIT's spread over the 10-year SGS yield, coloured by sector.
+
+![Spread by REIT](docs/img/sector_spreads.png)
+
+**Median spread by sector over time**
+
+![Median spread by sector](docs/img/sector_spread_history.png)
+
+**Yield vs P/NAV, today and on average since 2021:** top-left REITs pay less and trade above NAV.
+
+![Yield vs P/NAV](docs/img/yield_vs_pnav.png)
+
+![Safety premium](docs/img/safety_premium.png)
+
+**REIT detail:** Keppel DC REIT's price-to-NAV history against its average.
+
+![Keppel DC REIT P/NAV](docs/img/detail_pnav.png)
 
 ## What's in it
 

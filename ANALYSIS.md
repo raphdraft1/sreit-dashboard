@@ -1,6 +1,6 @@
 # Do investors pay a "safety premium" for some S-REITs?
 
-*Data: 18 SGD-denominated S-REITs, daily, January 2021 to 11 December 2026. Yields are trailing 12-month distributions actually paid. P/NAV uses only NAVs that had been published on each day. Not investment advice.*
+*Data: 18 SGD-denominated S-REITs, daily, January 2021 to 11 December 2026. Yields are trailing 12-month distributions actually paid. P/NAV uses only NAVs that had been published on each day. Not investment advice. Explore the numbers in the [live dashboard](https://sreit-dashboard-hxb3pbxxpedszukuuxz7od.streamlit.app/).*
 
 ## The question
 
@@ -55,6 +55,8 @@ Average P/NAV and the share of trading days each REIT spent above NAV, 2021–20
 | OUE REIT | Diversified | 0.59 | 0% | 6.8% |
 
 Four REITs traded above NAV on more than 95% of days for six years, through a rate shock that pushed the median REIT into a discount. Five never traded above NAV once.
+
+![Average P/NAV vs average yield since 2021](docs/img/safety_premium.png)
 
 The premium REITs have three things in common:
 

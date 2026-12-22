@@ -24,6 +24,7 @@ fig = px.scatter(snap, x="p_nav", y="ttm_yield_pct", hover_name="name",
 fig.update_traces(marker={"size": 12, "line": {"width": 2, "color": "white"}}, textposition="top center")
 fig.add_vline(x=1, line_dash="dot", line_color="#888")
 fig.update_layout(height=560, margin={"l": 10, "r": 10, "t": 10, "b": 10})
+fig.update_layout(xaxis_automargin=True, yaxis_automargin=True)
 st.plotly_chart(fig, width="stretch")
 
 st.subheader("Is the premium persistent?")
@@ -39,6 +40,7 @@ fig2 = px.scatter(avg, x="avg_p_nav", y="avg_yield", hover_name="name",
 fig2.update_traces(marker={"size": 12, "line": {"width": 2, "color": "white"}}, textposition="top center")
 fig2.add_vline(x=1, line_dash="dot", line_color="#888")
 fig2.update_layout(height=520, margin={"l": 10, "r": 10, "t": 10, "b": 10})
+fig2.update_layout(xaxis_automargin=True, yaxis_automargin=True)
 st.plotly_chart(fig2, width="stretch")
 st.dataframe(avg.sort_values("avg_p_nav", ascending=False), hide_index=True, width="stretch",
              column_config={"avg_p_nav": st.column_config.NumberColumn("Avg P/NAV", format="%.2fx"),

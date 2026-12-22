@@ -32,6 +32,7 @@ def line(y, name, colour, fmt):
 def show(fig, title, yaxis):
     fig.update_layout(title=title, height=330, hovermode="x unified", yaxis_title=yaxis,
                       margin={"l": 10, "r": 10, "t": 40, "b": 10}, legend={"orientation": "h", "y": 1.12})
+    fig.update_layout(xaxis_automargin=True, yaxis_automargin=True)
     st.plotly_chart(fig, width="stretch")
 
 

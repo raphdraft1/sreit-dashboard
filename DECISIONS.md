@@ -81,6 +81,8 @@ Each run:
 
 **When a source is down:** the error is logged in `source_status`, the rest of the run carries on, and the last good data stays in place. The run is marked *partial*. If every price source fails, it is marked *failed*: the last good database is still published, and the job then fails on purpose so GitHub sends an email alert. The app never crashes because of this; it shows how old the data is.
 
+**Timing in practice:** GitHub runs scheduled jobs when it has spare capacity, so the 18:30 run often starts several hours late (between 6 and 18 hours in the first week). That's fine here, because each run fetches the last 10 days and catches up on anything missed. The app shows the date of the latest close, so a late run is visible.
+
 **Rejected:** cron on a personal machine (not always on), and paid schedulers. GitHub Actions is free for public repos.
 
 ## 8. Data-quality checks
