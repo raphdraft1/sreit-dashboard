@@ -1,0 +1,19 @@
+{
+  "run_id": "20270101T182431Z-908809",
+  "started_at": "2027-01-01T18:24:31+00:00",
+  "finished_at": "2027-01-01T18:24:46+00:00",
+  "status": "partial",
+  "summary": {
+    "sources_ok": 20,
+    "sources_failed": [
+      "sgs10y"
+    ],
+    "dq_errors": 0,
+    "dq_warnings": 0,
+    "latest_date": "2026-12-31"
+  },
+  "failed_sources": [
+    "sgs10y"
+  ],
+  "issues": []
+}
